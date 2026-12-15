@@ -42,7 +42,7 @@ All of them use the password `Parkease@123`.
 | `npm run db:setup` | Create or update collections, validators and indexes. Never deletes data |
 | `npm run seed` | Fill an **empty** database with demo data |
 | `npm run seed:reset` | **Delete everything**, then reseed |
-| `npm run db:clean` | Preview removing only what was added after seeding (bookings, lots, accounts, staff actions); add `-- --apply` to do it |
+| `npm run db:clean` | Preview removing only what was added after seeding (bookings, lots, accounts, staff actions); add `-- --apply` to do it. Admins can do the same in the app under **Admin → Test data** |
 | `npm run test:concurrency` | Fire 20 simultaneous bookings at one slot and check that exactly one succeeds |
 | `npm run db:demo` | Print evidence for the report: validator rejections, `explain()` plans, indexes, TTL, `$geoNear` |
 | `npm run typecheck` / `npm run lint` | Static checks |

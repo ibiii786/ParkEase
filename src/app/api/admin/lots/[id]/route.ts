@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { cols } from "@/lib/db";
 import { ApiError, handle, oid, ok } from "@/lib/http";
 import { audit } from "@/lib/notify";
+import { deleteLot } from "@/lib/deletes";
 
 const hhmm = z.string().regex(/^([01]\d|2[0-4]):[0-5]\d$/, "Use HH:MM");
 const Patch = z.object({
@@ -42,4 +43,12 @@ export const PATCH = handle(async (req: Request, ctx: { params: Promise<{ id: st
   if (!r.matchedCount) throw new ApiError(404, "Lot not found.");
   await audit(user._id, "update_lot", "parkingLot", lotId, set);
   return ok({ ok: true });
+});
+
+// DELETE ?preview=1 -> what would be removed, without removing it
+export const DELETE = handle(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  const admin = await requireUser("admin");
+  const { id } = await ctx.params;
+  const preview = new URL(req.url).searchParams.get("preview") === "1";
+  return ok(await deleteLot(admin, oid(id, "lot id"), preview));
 });

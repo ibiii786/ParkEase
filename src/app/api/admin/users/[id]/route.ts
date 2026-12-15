@@ -4,6 +4,7 @@ import { ROLES } from "@/lib/config";
 import { cols } from "@/lib/db";
 import { ApiError, handle, oid, ok } from "@/lib/http";
 import { audit } from "@/lib/notify";
+import { deleteUser } from "@/lib/deletes";
 
 const Patch = z.object({ role: z.enum(ROLES).optional(), assignedLotId: z.string().nullable().optional() });
 
@@ -21,4 +22,12 @@ export const PATCH = handle(async (req: Request, ctx: { params: Promise<{ id: st
   if (!r.matchedCount) throw new ApiError(404, "User not found.");
   await audit(admin._id, "update_user", "user", uid, b);
   return ok({ ok: true });
+});
+
+// DELETE ?preview=1 -> what would be removed, without removing it
+export const DELETE = handle(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  const admin = await requireUser("admin");
+  const { id } = await ctx.params;
+  const preview = new URL(req.url).searchParams.get("preview") === "1";
+  return ok(await deleteUser(admin, oid(id, "user id"), preview));
 });

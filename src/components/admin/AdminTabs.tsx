@@ -10,6 +10,7 @@ const tabs = [
   { href: "/admin/reservations", label: "Reservations", icon: "☰" },
   { href: "/admin/users", label: "Users", icon: "◉" },
   { href: "/admin/audit", label: "Audit log", icon: "⌁" },
+  { href: "/admin/test-data", label: "Test data", icon: "⌫" },
 ];
 
 export function AdminTabs() {

@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { DeleteButton } from "./DeleteButton";
 import { api, pkDateKey, pkIso } from "@/lib/client";
 import { Alert, Button, Card, Field, Input, PageTitle, Select, cx } from "../ui";
 import { SlotGrid, type GridSlot } from "../SlotGrid";
@@ -14,6 +16,7 @@ interface Lot {
 }
 
 export function LotEditor({ id }: { id: string }) {
+  const router = useRouter();
   const [lot, setLot] = useState<Lot | null>(null);
   const [slots, setSlots] = useState<GridSlot[]>([]);
   const [floor, setFloor] = useState<string>("");
@@ -92,7 +95,7 @@ export function LotEditor({ id }: { id: string }) {
             ))}
           </div>
           <SlotGrid slots={slots.filter((s) => s.floor === floor)} selectedId={sel?._id} onSelect={pick} stateOf={(s) => (s.status === "maintenance" ? "maintenance" : "free")} />
-          <p className="text-xs text-slate-500">Click a slot to change its type, price or status, or to block it for maintenance for a time range.</p>
+          <p className="text-xs text-slate-500">Click a slot to change its type, price or status, block it for maintenance for a time range, or delete it.</p>
 
           <Card>
             <h2 className="mb-3 font-semibold">Lot settings</h2>
@@ -103,6 +106,16 @@ export function LotEditor({ id }: { id: string }) {
               <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" checked={settings.isActive} onChange={(e) => setSettings({ ...settings, isActive: e.target.checked })} /> Visible to drivers</label>
               <Button type="submit">Save</Button>
             </form>
+          </Card>
+
+          <Card className="border-rose-200">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-rose-700">Delete this parking lot</h2>
+                <p className="text-sm text-slate-600">Removes the lot, all {slots.length} slots and every booking made here. To hide it temporarily, untick &quot;Visible to drivers&quot; instead.</p>
+              </div>
+              <DeleteButton url={`/api/admin/lots/${id}`} noun="parking lot" label="Delete lot" size="md" onDeleted={() => { router.push("/admin/lots"); router.refresh(); }} />
+            </div>
           </Card>
         </div>
 
@@ -126,6 +139,14 @@ export function LotEditor({ id }: { id: string }) {
                   </Select>
                 </Field>
                 <Button onClick={saveSlot} className="w-full">Save slot</Button>
+                <DeleteButton
+                  url={`/api/admin/slots/${sel._id}`}
+                  noun="slot"
+                  label={`Delete slot ${sel.code}`}
+                  size="md"
+                  className="w-full"
+                  onDeleted={(r) => { setSel(null); setMsg({ kind: "success", text: `Deleted slot ${r.label} and its ${r.bookings} booking(s).` }); load(); }}
+                />
               </div>
               <form onSubmit={block} className="space-y-3 border-t border-slate-100 pt-4">
                 <p className="text-sm font-semibold">Block for maintenance</p>

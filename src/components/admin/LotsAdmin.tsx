@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { DeleteButton } from "./DeleteButton";
 import { api } from "@/lib/client";
 import type { LotSummary } from "@/lib/lots";
 import { Alert, Button, Card, Field, Input, PageTitle } from "../ui";
@@ -41,7 +42,7 @@ export function LotsAdmin() {
 
   return (
     <div className="space-y-4">
-      <PageTitle eyebrow="Admin" title="Parking lots" sub="Open a lot to edit slots, block slots for maintenance, or change opening hours." right={<Button onClick={() => setShow(!show)}>{show ? "Close" : "+ New lot"}</Button>} />
+      <PageTitle eyebrow="Admin" title="Parking lots" sub="Open a lot to edit slots, block slots for maintenance, or change opening hours. Delete removes a lot with all its slots and bookings." right={<Button onClick={() => setShow(!show)}>{show ? "Close" : "+ New lot"}</Button>} />
       {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
       {show && (
         <Card>
@@ -94,7 +95,12 @@ export function LotsAdmin() {
                 <td className="px-4 py-2">{l.floors.length}</td>
                 <td className="px-4 py-2">{l.totalSlots}</td>
                 <td className="px-4 py-2">{l.freeNow}</td>
-                <td className="px-4 py-2 text-right"><Link href={`/admin/lots/${l._id}`} className="rounded-full bg-ink-900 px-3 py-1 text-[13px] font-semibold text-white hover:bg-ink-700">Manage →</Link></td>
+                <td className="px-4 py-2">
+                  <div className="flex items-center justify-end gap-2">
+                    <Link href={`/admin/lots/${l._id}`} className="rounded-full bg-ink-900 px-3 py-1 text-[13px] font-semibold text-white hover:bg-ink-700">Manage →</Link>
+                    <DeleteButton url={`/api/admin/lots/${l._id}`} noun="parking lot" onDeleted={(r) => { setMsg({ kind: "success", text: `Deleted "${r.label}" with ${r.slots} slots and ${r.bookings} booking(s).` }); load(); }} />
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>

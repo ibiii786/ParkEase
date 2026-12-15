@@ -1,4 +1,4 @@
-/** The three demo lots. Shared by seed.ts and clean-user-data.ts. */
+/** The three demo lots. Shared by scripts/seed.ts and lib/cleanup.ts. */
 export const DEMO_LOTS = [
   {
     name: "Blue Area Plaza Parking", address: "Jinnah Avenue, Blue Area", city: "Islamabad", coords: [73.0632, 33.7136] as [number, number],

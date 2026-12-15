@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { DeleteButton } from "./DeleteButton";
 import { api, rs } from "@/lib/client";
 import { Alert, Button, Input, PageTitle, Select, StatusBadge } from "../ui";
 
@@ -41,7 +42,7 @@ export function ReservationsAdmin({ lots }: { lots: { _id: string; name: string 
 
   return (
     <div className="space-y-4">
-      <PageTitle eyebrow="Admin" title="Reservations" sub={data ? `${data.total.toLocaleString()} matching` : undefined} />
+      <PageTitle eyebrow="Admin" title="Reservations" sub={`${data ? `${data.total.toLocaleString()} matching. ` : ""}Cancel keeps a booking in the history and tells the driver; Delete removes it completely.`} />
       <div className="grid gap-2 sm:grid-cols-6">
         <Input placeholder="Code, plate or slot" value={filters.q} onChange={set("q")} />
         <Select value={filters.lotId} onChange={set("lotId")}><option value="">All lots</option>{lots.map((l) => <option key={l._id} value={l._id}>{l.name}</option>)}</Select>
@@ -66,7 +67,12 @@ export function ReservationsAdmin({ lots }: { lots: { _id: string; name: string 
                 <td className="px-3 py-2 whitespace-nowrap">{fmt(r.startTime)} → {new Date(r.endTime).toLocaleTimeString("en-PK", { timeZone: "Asia/Karachi", hour: "numeric", minute: "2-digit" })}</td>
                 <td className="px-3 py-2">{r.kind === "booking" ? rs(r.price.total) : "—"}</td>
                 <td className="px-3 py-2"><StatusBadge status={r.status} kind={r.kind} /></td>
-                <td className="px-3 py-2 text-right">{r.status === "confirmed" && <Button size="sm" variant="danger" onClick={() => cancel(r)}>Cancel</Button>}</td>
+                <td className="px-3 py-2">
+                  <div className="flex items-center justify-end gap-2">
+                    {r.status === "confirmed" && <Button size="sm" variant="secondary" onClick={() => cancel(r)}>Cancel</Button>}
+                    <DeleteButton url={`/api/admin/reservations/${r._id}`} noun={r.kind === "maintenance" ? "maintenance block" : "booking"} onDeleted={(x) => { setMsg({ kind: "success", text: `Deleted ${x.label}.` }); load(); }} />
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>

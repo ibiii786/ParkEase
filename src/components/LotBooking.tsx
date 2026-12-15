@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ALLOWED_SLOTS, type VehicleType } from "@/lib/config";
 import { api, ClientApiError, minToHhmm, pkDateKey, pkIso, pkNowMinutes, rs } from "@/lib/client";
 import { Alert, Button, Card, Field, Select, cx } from "./ui";
@@ -71,6 +71,7 @@ export function LotBooking({ lot, vehicles, user, rules }: { lot: Lot; vehicles:
   const [submitting, setSubmitting] = useState(false);
 
   const canBook = user && (user.role === "driver" || user.role === "admin");
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(
     () =>
@@ -122,6 +123,8 @@ export function LotBooking({ lot, vehicles, user, rules }: { lot: Lot; vehicles:
   }, [slots, allowed]);
 
   async function select(s: GridSlot) {
+    // on phones the panel sits below the map, so bring it into view
+    if (typeof window !== "undefined" && window.innerWidth < 1024) setTimeout(() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     setError(null);
     setSuggestion(null);
     setSelected(s);
@@ -240,6 +243,7 @@ export function LotBooking({ lot, vehicles, user, rules }: { lot: Lot; vehicles:
           {allowed && <p className="text-xs text-slate-500">Faded slots don&apos;t fit a {vehicle?.type}.</p>}
         </div>
 
+        <div ref={panelRef} className="scroll-mt-24">
         <Card className="h-fit space-y-4 overflow-hidden rounded-3xl p-0 lg:sticky lg:top-24">
           <div className="asphalt px-5 py-4"><p className="eyebrow text-signal-400">Your booking</p><p className="mt-1 font-display text-lg font-bold">{minToHhmm(start)} – {minToHhmm((start + dur) % 1440)} · {fmtDur(dur)}</p></div>
           <div className="space-y-4 px-5 pb-5">
@@ -262,6 +266,16 @@ export function LotBooking({ lot, vehicles, user, rules }: { lot: Lot; vehicles:
               {selected.state === "mine" && <Alert kind="success">You already have this slot for that time. See <Link className="underline" href="/bookings">My bookings</Link>.</Alert>}
               {selected.state !== "free" && selected.state !== "mine" && <Alert kind="info">This slot isn&apos;t free for your chosen time. Pick a green slot or change the time.</Alert>}
 
+              {selected.state === "free" && typeOk && !canBook && (
+                user ? (
+                  <Alert kind="info">You are logged in as {user.role}. Only driver accounts can book bays.</Alert>
+                ) : (
+                  <Link href={`/login?next=/lots/${lot._id}`} className="flex w-full items-center justify-center rounded-full bg-signal-400 px-6 py-3 font-semibold text-ink-900 hover:bg-signal-300">Log in to book this bay →</Link>
+                )
+              )}
+              {selected.state === "free" && canBook && !vehicle && (
+                <Link href="/vehicles" className="flex w-full items-center justify-center rounded-full bg-signal-400 px-6 py-3 font-semibold text-ink-900 hover:bg-signal-300">Add your vehicle to book →</Link>
+              )}
               {selected.state === "free" && typeOk && canBook && vehicle && (
                 <div className="space-y-3 border-t-2 border-dashed border-slate-200 pt-4 text-sm">
                   <Row k="When" v={`${minToHhmm(start)} – ${minToHhmm((start + dur) % 1440)}, ${date}`} />
@@ -287,6 +301,7 @@ export function LotBooking({ lot, vehicles, user, rules }: { lot: Lot; vehicles:
           )}
           </div>
         </Card>
+        </div>
       </div>
     </div>
   );

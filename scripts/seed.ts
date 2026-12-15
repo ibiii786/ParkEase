@@ -12,7 +12,7 @@ import { ObjectId } from "mongodb";
 import { cols, getMongoClient } from "../src/lib/db";
 import { ensureSchema } from "../src/lib/schema";
 import { generateSlots } from "../src/lib/layout";
-import { DEMO_LOTS } from "./demo-lots";
+import { DEMO_LOTS } from "../src/lib/demo-lots";
 import { hashPassword } from "../src/lib/password";
 import { newBookingCode, priceFor } from "../src/lib/reservations";
 import { addMinutes, hhmmToMin, pkDate, pkParts } from "../src/lib/time";
