@@ -1,0 +1,158 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { api, rs } from "@/lib/client";
+import { Card, PageTitle, Select } from "../ui";
+
+interface Data {
+  kpis: { bookings: number; revenue: number; avgDurationMin: number; cancelled: number; noShows: number } | null;
+  byStatus: { _id: string; count: number }[];
+  revenueByDay: { _id: string; revenue: number; bookings: number }[];
+  heatmap: { _id: { dow: number; hour: number }; count: number }[];
+  durations: { _id: number | string; count: number }[];
+  topSlots: { _id: string; code: string; bookings: number; minutes: number }[];
+  byVehicleType: { _id: string; count: number }[];
+  occupancy: { lotId: string; name: string; bookings: number; slots: number; occupancyPct: number }[];
+}
+
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const STATUS_COLOR: Record<string, string> = { completed: "#059669", confirmed: "#0284c7", checked_in: "#d97706", cancelled: "#94a3b8", no_show: "#e11d48" };
+const DUR_LABEL: Record<string, string> = { "0": "< 1 h", "60": "1–2 h", "120": "2–4 h", "240": "4–8 h", "480": "8–12 h", other: "other" };
+
+export function Dashboard({ lots }: { lots: { _id: string; name: string }[] }) {
+  const [days, setDays] = useState(30);
+  const [lotId, setLotId] = useState("");
+  const [data, setData] = useState<Data | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api<Data>(`/api/admin/analytics?days=${days}${lotId ? `&lotId=${lotId}` : ""}`).then(setData).catch((e) => setError(e.message));
+  }, [days, lotId]);
+
+  const k = data?.kpis;
+  const maxHeat = Math.max(1, ...(data?.heatmap ?? []).map((h) => h.count));
+  const heat = new Map((data?.heatmap ?? []).map((h) => [`${h._id.dow}:${h._id.hour}`, h.count]));
+
+  return (
+    <div className="space-y-6">
+      <PageTitle
+        title="Dashboard"
+        sub="Every number here is computed live by MongoDB aggregation pipelines ($facet, $group, $dateTrunc, $bucket, $lookup)."
+        right={
+          <div className="flex gap-2">
+            <Select value={lotId} onChange={(e) => { setData(null); setLotId(e.target.value); }} className="w-56"><option value="">All lots</option>{lots.map((l) => <option key={l._id} value={l._id}>{l.name}</option>)}</Select>
+            <Select value={days} onChange={(e) => { setData(null); setDays(Number(e.target.value)); }} className="w-36">{[7, 30, 90].map((d) => <option key={d} value={d}>Last {d} days</option>)}</Select>
+          </div>
+        }
+      />
+      {error && <p className="text-sm text-rose-700">{error}</p>}
+      {!data ? <p className="text-sm text-slate-500">Crunching numbers…</p> : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <Kpi label="Bookings" value={(k?.bookings ?? 0).toLocaleString()} />
+            <Kpi label="Revenue (completed)" value={rs(k?.revenue ?? 0)} />
+            <Kpi label="Avg. duration" value={`${Math.round(k?.avgDurationMin ?? 0)} min`} />
+            <Kpi label="Cancellation rate" value={pct(k?.cancelled, k?.bookings)} />
+            <Kpi label="No-show rate" value={pct(k?.noShows, k?.bookings)} />
+          </div>
+
+          <Card>
+            <h2 className="mb-3 font-semibold">Revenue per day</h2>
+            <div className="h-64">
+              <ResponsiveContainer>
+                <LineChart data={data.revenueByDay.map((r) => ({ day: new Date(r._id).toLocaleDateString("en-PK", { timeZone: "Asia/Karachi", day: "numeric", month: "short" }), revenue: r.revenue, bookings: r.bookings }))}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="day" fontSize={11} />
+                  <YAxis fontSize={11} />
+                  <Tooltip formatter={(v, n) => (n === "revenue" ? rs(Number(v)) : v)} />
+                  <Line type="monotone" dataKey="revenue" stroke="#059669" strokeWidth={2} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Card>
+              <h2 className="mb-1 font-semibold">Peak hours</h2>
+              <p className="mb-3 text-xs text-slate-500">Bookings by start hour and weekday (Pakistan time). Darker means busier.</p>
+              <div>
+                <table className="w-full table-fixed text-[10px]">
+                  <thead><tr><th className="w-8" />{Array.from({ length: 24 }, (_, h) => <th key={h} className="font-normal text-slate-400">{h % 3 === 0 ? h : ""}</th>)}</tr></thead>
+                  <tbody>
+                    {[2, 3, 4, 5, 6, 7, 1].map((dow) => (
+                      <tr key={dow}>
+                        <td className="pr-2 text-slate-500">{DAYS[dow - 1]}</td>
+                        {Array.from({ length: 24 }, (_, h) => {
+                          const c = heat.get(`${dow}:${h}`) ?? 0;
+                          return <td key={h} title={`${DAYS[dow - 1]} ${h}:00 · ${c} bookings`}><div className="m-[1px] h-5 rounded-sm" style={{ background: c ? `rgba(5,150,105,${0.12 + 0.88 * (c / maxHeat)})` : "#f1f5f9" }} /></td>;
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+            <Card>
+              <h2 className="mb-3 font-semibold">Occupancy by lot</h2>
+              <div className="space-y-3">
+                {data.occupancy.map((o) => (
+                  <div key={o.lotId}>
+                    <div className="flex justify-between text-sm"><span>{o.name}</span><span className="font-medium">{o.occupancyPct}%</span></div>
+                    <div className="mt-1 h-2.5 rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-600" style={{ width: `${Math.min(100, o.occupancyPct)}%` }} /></div>
+                    <p className="mt-0.5 text-xs text-slate-500">{o.bookings} bookings · {o.slots} slots · booked hours ÷ open hours</p>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-3">
+            <Card>
+              <h2 className="mb-3 font-semibold">Booking status</h2>
+              <div className="h-52">
+                <ResponsiveContainer>
+                  <BarChart data={data.byStatus.map((s) => ({ name: s._id.replace("_", " "), count: s.count, key: s._id }))} layout="vertical">
+                    <XAxis type="number" fontSize={11} /><YAxis type="category" dataKey="name" fontSize={11} width={80} /><Tooltip />
+                    <Bar dataKey="count">{data.byStatus.map((s) => <Cell key={s._id} fill={STATUS_COLOR[s._id] ?? "#64748b"} />)}</Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+            <Card>
+              <h2 className="mb-3 font-semibold">How long people park</h2>
+              <div className="h-52">
+                <ResponsiveContainer>
+                  <BarChart data={data.durations.map((d) => ({ name: DUR_LABEL[String(d._id)] ?? d._id, count: d.count }))}>
+                    <XAxis dataKey="name" fontSize={11} /><YAxis fontSize={11} /><Tooltip /><Bar dataKey="count" fill="#0284c7" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+            <Card>
+              <h2 className="mb-3 font-semibold">Busiest slots</h2>
+              <ol className="space-y-1.5 text-sm">
+                {data.topSlots.map((s, i) => (
+                  <li key={s._id} className="flex justify-between"><span><span className="mr-2 text-slate-400">{i + 1}.</span><b>{s.code}</b></span><span className="text-slate-600">{s.bookings} bookings · {Math.round(s.minutes / 60)} h</span></li>
+                ))}
+              </ol>
+              <h3 className="mb-2 mt-4 text-sm font-semibold">By vehicle type</h3>
+              <div className="flex gap-3 text-sm">{data.byVehicleType.map((v) => <span key={v._id} className="rounded-full bg-slate-100 px-2 py-0.5 capitalize">{v._id}: {v.count}</span>)}</div>
+            </Card>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Kpi({ label, value }: { label: string; value: string }) {
+  return (
+    <Card className="p-4">
+      <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="mt-1 text-2xl font-semibold">{value}</p>
+    </Card>
+  );
+}
+
+const pct = (a?: number, b?: number) => (b ? `${Math.round(((a ?? 0) / b) * 1000) / 10}%` : "0%");

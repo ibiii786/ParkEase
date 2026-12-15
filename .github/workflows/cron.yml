@@ -1,0 +1,15 @@
+# Every 15 minutes: release no-show bookings and close finished maintenance blocks.
+# Also keeps the free Atlas cluster in regular use.
+# Needs two repository secrets: APP_URL (e.g. https://parkease.vercel.app) and CRON_SECRET.
+name: sweep
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the sweep endpoint
+        run: |
+          curl -fsS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.APP_URL }}/api/cron/sweep"
