@@ -1,5 +1,7 @@
 # ParkEase: Parking Slot Reservation
 
+**Live site: https://park-ease-lac.vercel.app**
+
 Advanced Databases project (BSCS-7B): Huzaifa Abbas (01-134232-076) and Ghulam Ibrahim (01-134232-055).
 
 ParkEase shows parking slots on a live map and takes time-based reservations. **Two active reservations on one slot can never overlap**, even when many people book at the same moment.
