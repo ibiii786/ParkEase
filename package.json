@@ -13,7 +13,8 @@
     "seed:reset": "tsx scripts/seed.ts --reset",
     "db:demo": "tsx scripts/db-demo.ts",
     "test:concurrency": "tsx scripts/concurrency-test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:clean": "tsx scripts/clean-user-data.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
