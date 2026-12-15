@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { currentUser } from "@/lib/auth";
 import { NavUserMenu } from "./NavUserMenu";
+import { NavLinks } from "./NavLinks";
+import { Logo } from "./ui";
 
 export async function Navbar() {
   const user = await currentUser();
@@ -10,26 +12,20 @@ export async function Navbar() {
   if (user?.role === "admin") links.push({ href: "/admin", label: "Admin" });
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
-        <Link href="/" className="flex items-center gap-2 font-semibold text-slate-900">
-          <span className="grid h-7 w-7 place-items-center rounded-md bg-emerald-600 text-sm font-bold text-white">P</span>
-          ParkEase
+    <header className="sticky top-0 z-30 px-3 pt-3">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 rounded-full border border-white/60 bg-white/75 pl-3 pr-2 shadow-[0_10px_30px_-18px_rgb(14_18_24/0.5)] backdrop-blur-xl">
+        <Link href="/" className="flex items-center gap-2.5 font-display text-[19px] font-bold tracking-tight text-ink-900">
+          <Logo />
+          Park<span className="-ml-2.5 text-signal-600">Ease</span>
         </Link>
-        <nav className="hidden flex-1 items-center gap-1 sm:flex">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="rounded-md px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100">
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <NavLinks links={links} />
+        <div className="ml-auto flex items-center gap-1.5">
           {user ? (
             <NavUserMenu name={user.name} role={user.role} links={links} />
           ) : (
             <>
-              <Link href="/login" className="rounded-md px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100">Log in</Link>
-              <Link href="/register" className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700">Sign up</Link>
+              <Link href="/login" className="rounded-full px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Log in</Link>
+              <Link href="/register" className="rounded-full bg-ink-900 px-4 py-2 text-sm font-semibold text-white hover:bg-ink-700">Get started</Link>
             </>
           )}
         </div>

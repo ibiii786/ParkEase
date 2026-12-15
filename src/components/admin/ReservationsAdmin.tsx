@@ -41,7 +41,7 @@ export function ReservationsAdmin({ lots }: { lots: { _id: string; name: string 
 
   return (
     <div className="space-y-4">
-      <PageTitle title="Reservations" sub={data ? `${data.total.toLocaleString()} matching` : undefined} />
+      <PageTitle eyebrow="Admin" title="Reservations" sub={data ? `${data.total.toLocaleString()} matching` : undefined} />
       <div className="grid gap-2 sm:grid-cols-6">
         <Input placeholder="Code, plate or slot" value={filters.q} onChange={set("q")} />
         <Select value={filters.lotId} onChange={set("lotId")}><option value="">All lots</option>{lots.map((l) => <option key={l._id} value={l._id}>{l.name}</option>)}</Select>
@@ -51,9 +51,9 @@ export function ReservationsAdmin({ lots }: { lots: { _id: string; name: string 
         <Input type="date" value={filters.to} onChange={set("to")} title="To date" />
       </div>
       {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+          <thead className="bg-slate-50 eyebrow text-left text-slate-500">
             <tr><th className="px-3 py-2">Code</th><th className="px-3 py-2">Lot · slot</th><th className="px-3 py-2">Driver</th><th className="px-3 py-2">Plate</th><th className="px-3 py-2">Time</th><th className="px-3 py-2">Price</th><th className="px-3 py-2">Status</th><th /></tr>
           </thead>
           <tbody>

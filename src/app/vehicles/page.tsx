@@ -6,7 +6,7 @@ export default async function VehiclesPage() {
   await requirePage("/vehicles");
   return (
     <>
-      <PageTitle title="My vehicles" sub="The slot types you can book depend on your vehicle: bikes use bike bays, cars and EVs use car bays." />
+      <PageTitle eyebrow="Driver" title="My vehicles" sub="The slot types you can book depend on your vehicle: bikes use bike bays, cars and EVs use car bays." />
       <VehiclesManager />
     </>
   );

@@ -60,9 +60,9 @@ export function StaffBoard({ lots }: { lots: { _id: string; name: string }[] }) 
 
   const table = (list: Row[], empty: string) =>
     list.length === 0 ? <Empty>{empty}</Empty> : (
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+          <thead className="eyebrow bg-slate-50 text-left text-slate-500">
             <tr><th className="px-3 py-2">Slot</th><th className="px-3 py-2">Plate</th><th className="px-3 py-2">Driver</th><th className="px-3 py-2">Time</th><th className="px-3 py-2">Code</th><th className="px-3 py-2">Status</th><th className="px-3 py-2" /></tr>
           </thead>
           <tbody>
@@ -71,8 +71,8 @@ export function StaffBoard({ lots }: { lots: { _id: string; name: string }[] }) 
               const late = r.status === "confirmed" && new Date(r.startTime).getTime() < now;
               return (
                 <tr key={r._id} className={cx("border-t border-slate-100", overdue && "bg-rose-50", late && "bg-amber-50")}>
-                  <td className="px-3 py-2 font-semibold">{r.slotCode}</td>
-                  <td className="px-3 py-2 font-mono">{r.plateNumber}</td>
+                  <td className="px-3 py-2.5"><span className="rounded-md bg-ink-900 px-2 py-0.5 font-mono text-xs font-bold text-signal-400">{r.slotCode}</span></td>
+                  <td className="px-3 py-2.5"><span className="plate text-xs">{r.plateNumber}</span></td>
                   <td className="px-3 py-2">{r.user?.name}{r.user?.phone && <span className="block text-xs text-slate-500">{r.user.phone}</span>}</td>
                   <td className="px-3 py-2 whitespace-nowrap">{d(r.startTime)} {t(r.startTime)}–{t(r.endTime)}{overdue && <span className="block text-xs font-medium text-rose-700">Overdue</span>}{late && <span className="block text-xs font-medium text-amber-700">Late</span>}</td>
                   <td className="px-3 py-2 font-mono text-xs">{r.bookingCode}</td>
@@ -91,17 +91,17 @@ export function StaffBoard({ lots }: { lots: { _id: string; name: string }[] }) 
 
   return (
     <div className="space-y-6">
-      <Card className="flex flex-wrap items-end gap-3">
+      <Card className="asphalt flex flex-wrap items-end gap-3 rounded-3xl border-0 [&_label_span]:text-slate-300">
         {lots.length > 1 && (
           <label className="text-sm">
             <span className="mb-1 block font-medium text-slate-700">Parking lot</span>
             <Select value={lotId} onChange={(e) => setLotId(e.target.value)}>{lots.map((l) => <option key={l._id} value={l._id}>{l.name}</option>)}</Select>
           </label>
         )}
-        {lots.length === 1 && <p className="text-sm text-slate-600">Lot: <b>{lots[0].name}</b></p>}
+        {lots.length === 1 && <div><p className="eyebrow text-signal-400">Your lot</p><p className="font-display text-xl font-bold text-white">{lots[0].name}</p></div>}
         <form onSubmit={search} className="ml-auto flex gap-2">
           <Input placeholder="PK-XXXXXX or plate number" value={q} onChange={(e) => setQ(e.target.value.toUpperCase())} className="w-64 font-mono" />
-          <Button type="submit">Find</Button>
+          <Button type="submit" variant="signal">Find</Button>
         </form>
       </Card>
       {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
@@ -111,9 +111,19 @@ export function StaffBoard({ lots }: { lots: { _id: string; name: string }[] }) 
           {table(found, "No booking matches that code or plate.")}
         </section>
       )}
-      <section><h2 className="mb-2 font-semibold">Parked now ({parked.length})</h2>{table(parked, "No vehicles parked.")}</section>
-      <section><h2 className="mb-2 font-semibold">Arriving today ({arriving.length})</h2>{table(arriving, "No more arrivals today.")}</section>
-      <section><h2 className="mb-2 font-semibold">Finished today ({done.length})</h2>{table(done, "Nothing yet.")}</section>
+      <section><SectionHead title="Parked now" n={parked.length} dot="bg-signal-500" />{table(parked, "No vehicles parked.")}</section>
+      <section><SectionHead title="Arriving today" n={arriving.length} dot="bg-sky-500" />{table(arriving, "No more arrivals today.")}</section>
+      <section><SectionHead title="Finished today" n={done.length} dot="bg-slate-400" />{table(done, "Nothing yet.")}</section>
     </div>
+  );
+}
+
+function SectionHead({ title, n, dot }: { title: string; n: number; dot: string }) {
+  return (
+    <h2 className="mb-3 flex items-center gap-2.5 text-xl font-bold">
+      <span className={`h-2.5 w-2.5 rounded-full ${dot}`} />
+      {title}
+      <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-xs ring-1 ring-slate-200">{n}</span>
+    </h2>
   );
 }

@@ -16,10 +16,10 @@ export default async function AuditPage() {
     .toArray();
   return (
     <>
-      <PageTitle title="Audit log" sub="The last 100 staff and admin actions." />
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <PageTitle eyebrow="Admin" title="Audit log" sub="The last 100 staff and admin actions." />
+      <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500"><tr><th className="px-3 py-2">When</th><th className="px-3 py-2">Who</th><th className="px-3 py-2">Action</th><th className="px-3 py-2">Details</th></tr></thead>
+          <thead className="bg-slate-50 eyebrow text-left text-slate-500"><tr><th className="px-3 py-2">When</th><th className="px-3 py-2">Who</th><th className="px-3 py-2">Action</th><th className="px-3 py-2">Details</th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={String(r._id)} className="border-t border-slate-100 align-top">

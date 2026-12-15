@@ -41,7 +41,7 @@ export function LotsAdmin() {
 
   return (
     <div className="space-y-4">
-      <PageTitle title="Parking lots" sub="Open a lot to edit slots, block slots for maintenance, or change opening hours." right={<Button onClick={() => setShow(!show)}>{show ? "Close" : "+ New lot"}</Button>} />
+      <PageTitle eyebrow="Admin" title="Parking lots" sub="Open a lot to edit slots, block slots for maintenance, or change opening hours." right={<Button onClick={() => setShow(!show)}>{show ? "Close" : "+ New lot"}</Button>} />
       {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
       {show && (
         <Card>
@@ -83,9 +83,9 @@ export function LotsAdmin() {
           </form>
         </Card>
       )}
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500"><tr><th className="px-4 py-2">Lot</th><th className="px-4 py-2">Hours</th><th className="px-4 py-2">Floors</th><th className="px-4 py-2">Slots</th><th className="px-4 py-2">Free now</th><th /></tr></thead>
+          <thead className="bg-slate-50 eyebrow text-left text-slate-500"><tr><th className="px-4 py-2">Lot</th><th className="px-4 py-2">Hours</th><th className="px-4 py-2">Floors</th><th className="px-4 py-2">Slots</th><th className="px-4 py-2">Free now</th><th /></tr></thead>
           <tbody>
             {(lots ?? []).map((l) => (
               <tr key={l._id} className="border-t border-slate-100">
@@ -94,7 +94,7 @@ export function LotsAdmin() {
                 <td className="px-4 py-2">{l.floors.length}</td>
                 <td className="px-4 py-2">{l.totalSlots}</td>
                 <td className="px-4 py-2">{l.freeNow}</td>
-                <td className="px-4 py-2 text-right"><Link href={`/admin/lots/${l._id}`} className="text-emerald-700 hover:underline">Manage →</Link></td>
+                <td className="px-4 py-2 text-right"><Link href={`/admin/lots/${l._id}`} className="rounded-full bg-ink-900 px-3 py-1 text-[13px] font-semibold text-white hover:bg-ink-700">Manage →</Link></td>
               </tr>
             ))}
           </tbody>

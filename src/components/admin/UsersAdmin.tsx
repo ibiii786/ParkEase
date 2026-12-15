@@ -25,11 +25,11 @@ export function UsersAdmin({ lots }: { lots: { _id: string; name: string }[] }) 
 
   return (
     <div className="space-y-4">
-      <PageTitle title="Users" sub="Change roles and assign attendants to a parking lot." right={<Input placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} className="w-64" />} />
+      <PageTitle eyebrow="Admin" title="Users" sub="Change roles and assign attendants to a parking lot." right={<Input placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} className="w-64" />} />
       {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500"><tr><th className="px-3 py-2">Name</th><th className="px-3 py-2">Email</th><th className="px-3 py-2">Bookings</th><th className="px-3 py-2">Role</th><th className="px-3 py-2">Assigned lot</th></tr></thead>
+          <thead className="bg-slate-50 eyebrow text-left text-slate-500"><tr><th className="px-3 py-2">Name</th><th className="px-3 py-2">Email</th><th className="px-3 py-2">Bookings</th><th className="px-3 py-2">Role</th><th className="px-3 py-2">Assigned lot</th></tr></thead>
           <tbody>
             {users.map((u) => (
               <tr key={u._id} className="border-t border-slate-100">

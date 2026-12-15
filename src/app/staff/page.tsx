@@ -12,7 +12,7 @@ export default async function StaffPage() {
   const mine = user.assignedLotId ? all.filter((l) => l._id.equals(user.assignedLotId!)) : all;
   return (
     <>
-      <PageTitle title="Attendant desk" sub="Check vehicles in and out. Search by booking code (from the driver's pass) or plate number." />
+      <PageTitle eyebrow="Staff" title="Attendant desk" sub="Check vehicles in and out. Search by booking code (from the driver's pass) or plate number." />
       <StaffBoard lots={mine.map((l) => ({ _id: l._id.toHexString(), name: l.name }))} />
     </>
   );

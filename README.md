@@ -1,6 +1,6 @@
 # ParkEase: Parking Slot Reservation
 
-**Live site: https://park-ease-lac.vercel.app**
+**Live site: https://parkease-bahria.vercel.app**
 
 Advanced Databases project (BSCS-7B): Huzaifa Abbas (01-134232-076) and Ghulam Ibrahim (01-134232-055).
 

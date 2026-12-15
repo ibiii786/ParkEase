@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, rs } from "@/lib/client";
-import { Alert, Button, Card, Empty, Select, StatusBadge, cx } from "./ui";
+import { Alert, Button, Card, Empty, Segmented, Select, StatusBadge, cx } from "./ui";
 
 interface Booking {
   _id: string; bookingCode: string; slotCode: string; plateNumber: string; startTime: string; endTime: string; status: string;
@@ -56,31 +56,39 @@ export function MyBookings() {
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-1 rounded-lg bg-slate-200 p-1 w-fit">
-        {(["upcoming", "past"] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={cx("rounded-md px-4 py-1.5 text-sm capitalize", tab === t ? "bg-white font-medium shadow-sm" : "text-slate-600")}>
-            {t} ({t === "upcoming" ? upcoming.length : past.length})
-          </button>
-        ))}
-      </div>
+      <Segmented
+        value={tab}
+        onChange={setTab}
+        options={(["upcoming", "past"] as const).map((t) => ({ value: t, label: <span className="capitalize">{t} <span className="opacity-60">{t === "upcoming" ? upcoming.length : past.length}</span></span> }))}
+      />
       {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
       {list === null ? <p className="text-sm text-slate-500">Loading…</p> : shown.length === 0 ? (
-        <Empty>{tab === "upcoming" ? <>No upcoming bookings. <Link className="text-emerald-700 underline" href="/">Find parking</Link></> : "No past bookings yet."}</Empty>
+        <Empty>{tab === "upcoming" ? <>No upcoming bookings. <Link className="link" href="/">Find parking</Link></> : "No past bookings yet."}</Empty>
       ) : (
         shown.map((b) => {
           const started = new Date(b.startTime).getTime() <= now;
           return (
-            <Card key={b._id} className="flex flex-wrap items-center justify-between gap-4">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <p className="font-semibold">{b.lot?.name}</p>
+            <Card key={b._id} className="card-lift flex flex-wrap items-center gap-5 rounded-3xl p-4 pr-5">
+              <div className={cx("grid h-20 w-20 shrink-0 place-items-center rounded-2xl text-center", tab === "upcoming" ? "asphalt" : "bg-slate-100 text-slate-500")}>
+                <div>
+                  <p className={cx("eyebrow", tab === "upcoming" ? "text-signal-400" : "")}>{new Date(b.startTime).toLocaleDateString("en-PK", { ...tz, month: "short" })}</p>
+                  <p className="font-display text-3xl font-extrabold leading-none">{new Date(b.startTime).toLocaleDateString("en-PK", { ...tz, day: "numeric" })}</p>
+                </div>
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-display text-lg font-bold">{b.lot?.name}</p>
                   <StatusBadge status={b.status} />
                 </div>
                 <p className="text-sm text-slate-700">{when(b)}</p>
-                <p className="text-xs text-slate-500">Slot <b>{b.slotCode}</b> · {b.plateNumber} · <span className="font-mono">{b.bookingCode}</span> · {rs(b.price.total)}</p>
+                <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <span className="rounded-md bg-ink-900 px-1.5 py-0.5 font-mono font-bold text-signal-400">{b.slotCode}</span>
+                  <span className="plate text-[11px]">{b.plateNumber}</span>
+                  <span className="font-mono">{b.bookingCode}</span> · <b className="text-ink-900">{rs(b.price.total)}</b>
+                </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <Link href={`/bookings/${b._id}`} className="rounded-lg border border-slate-300 px-2.5 py-1 text-sm hover:bg-slate-50">{tab === "upcoming" ? "Show pass" : "Details"}</Link>
+                <Link href={`/bookings/${b._id}`} className="rounded-full bg-ink-900 px-3.5 py-1 text-[13px] font-semibold text-white hover:bg-ink-700">{tab === "upcoming" ? "Show pass" : "Details"}</Link>
                 {tab === "upcoming" && (
                   extending === b._id ? (
                     <>

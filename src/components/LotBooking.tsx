@@ -170,16 +170,23 @@ export function LotBooking({ lot, vehicles, user, rules }: { lot: Lot; vehicles:
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link href="/" className="text-sm text-emerald-700 hover:underline">← All parking lots</Link>
-        <h1 className="mt-2 text-2xl font-semibold">{lot.name}</h1>
-        <p className="text-sm text-slate-600">
-          {lot.address}, {lot.city} · {lot.openingHours.is24h ? "Open 24 hours" : `Open ${lot.openingHours.open}–${lot.openingHours.close}`}
-          {lot.peak && ` · Peak ${lot.peak.from}–${lot.peak.to} (×${lot.peak.multiplier})`}
-        </p>
+      <div className="animate-rise">
+        <Link href="/" className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm text-slate-600 ring-1 ring-slate-200 hover:bg-white">← All parking lots</Link>
+        <div className="mt-4 flex flex-wrap items-center gap-4">
+          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#1d4ed8] font-display text-3xl font-extrabold text-white shadow-lg ring-4 ring-white">P</span>
+          <div>
+            <h1 className="text-3xl font-extrabold sm:text-4xl">{lot.name}</h1>
+            <p className="text-sm text-slate-600">{lot.address}, {lot.city}</p>
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs">
+          <span className="rounded-full bg-white px-3 py-1 font-medium ring-1 ring-slate-200">🕒 {lot.openingHours.is24h ? "Open 24 hours" : `Open ${lot.openingHours.open}–${lot.openingHours.close}`}</span>
+          {lot.peak && <span className="rounded-full bg-signal-100 px-3 py-1 font-medium text-signal-700 ring-1 ring-signal-200">Peak {lot.peak.from}–{lot.peak.to} · ×{lot.peak.multiplier}</span>}
+          {lot.amenities.map((a) => <span key={a} className="rounded-full bg-white px-3 py-1 text-slate-600 ring-1 ring-slate-200">{a}</span>)}
+        </div>
       </div>
 
-      <Card className="grid gap-4 sm:grid-cols-4">
+      <Card className="grid gap-4 rounded-3xl p-4 sm:grid-cols-4 sm:p-5">
         <Field label="Date">
           <Select value={date} onChange={(e) => { const v = e.target.value; changeWindow(() => { setDate(v); const o = startOptions(v); if (!o.includes(start)) setStart(o[0]); }); }}>
             {dates.map((d) => (
@@ -204,10 +211,10 @@ export function LotBooking({ lot, vehicles, user, rules }: { lot: Lot; vehicles:
                 {vehicles.map((v) => <option key={v._id} value={v._id}>{v.plateNumber} ({v.type})</option>)}
               </Select>
             ) : (
-              <Link href="/vehicles" className="block rounded-lg border border-dashed border-emerald-400 px-3 py-2 text-sm text-emerald-700">+ Add a vehicle first</Link>
+              <Link href="/vehicles" className="block rounded-xl border-2 border-dashed border-signal-500 bg-signal-50 px-3 py-2 text-sm font-semibold text-ink-900">+ Add a vehicle first</Link>
             )
           ) : (
-            <p className="py-2 text-sm text-slate-500">{user ? "Staff can't book." : <><Link className="text-emerald-700 underline" href={`/login?next=/lots/${lot._id}`}>Log in</Link> to book</>}</p>
+            <p className="py-2 text-sm text-slate-500">{user ? "Staff can't book." : <><Link className="link" href={`/login?next=/lots/${lot._id}`}>Log in</Link> to book</>}</p>
           )}
         </Field>
       </Card>
@@ -215,32 +222,38 @@ export function LotBooking({ lot, vehicles, user, rules }: { lot: Lot; vehicles:
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex gap-1 rounded-lg bg-slate-200 p-1">
+            <div className="inline-flex gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-sm">
               {lot.floors.map((f) => (
-                <button key={f.code} onClick={() => setFloor(f.code)} className={cx("rounded-md px-3 py-1.5 text-sm", floor === f.code ? "bg-white font-medium shadow-sm" : "text-slate-600")}>
-                  {f.name} <span className="text-xs text-emerald-700">({counts[f.code] ?? 0} free)</span>
+                <button key={f.code} onClick={() => setFloor(f.code)} className={cx("flex items-center gap-2 rounded-full px-4 py-1.5 text-sm transition", floor === f.code ? "bg-ink-900 font-semibold text-white" : "text-slate-600 hover:bg-slate-100")}>
+                  {f.name}
+                  <span className={cx("rounded-full px-1.5 text-[11px] font-bold", floor === f.code ? "bg-emerald-400 text-ink-900" : "bg-emerald-100 text-emerald-800")}>{counts[f.code] ?? 0}</span>
                 </button>
               ))}
             </div>
-            {loading && <span className="text-xs text-slate-500">Updating…</span>}
+            <span className={cx("flex items-center gap-1.5 font-mono text-[11px] text-slate-500", !loading && "opacity-60")}>
+              <span className={cx("h-1.5 w-1.5 rounded-full", loading ? "animate-pulse bg-signal-500" : "bg-emerald-500")} />
+              {loading ? "UPDATING" : "LIVE · refreshes every 20s"}
+            </span>
           </div>
           <SlotGrid slots={floorSlots} selectedId={selected?._id} onSelect={select} isDimmed={(s) => !!allowed && !allowed.includes(s.type as never)} />
           <Legend states={["free", "reserved", "occupied", "mine", "held", "blocked", "maintenance"]} />
           {allowed && <p className="text-xs text-slate-500">Faded slots don&apos;t fit a {vehicle?.type}.</p>}
         </div>
 
-        <Card className="h-fit space-y-4 lg:sticky lg:top-20">
+        <Card className="h-fit space-y-4 overflow-hidden rounded-3xl p-0 lg:sticky lg:top-24">
+          <div className="asphalt px-5 py-4"><p className="eyebrow text-signal-400">Your booking</p><p className="mt-1 font-display text-lg font-bold">{minToHhmm(start)} – {minToHhmm((start + dur) % 1440)} · {fmtDur(dur)}</p></div>
+          <div className="space-y-4 px-5 pb-5">
           {!selected ? (
-            <p className="text-sm text-slate-600">Select a <span className="font-medium text-emerald-700">green</span> slot on the map to book it for {fmtDur(dur)} from {minToHhmm(start)}.</p>
+            <div className="py-4 text-center"><div className="mx-auto mb-3 grid h-16 w-12 place-items-center rounded-md border-2 border-dashed border-emerald-500"><span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_2px_rgb(21_173_108/0.5)]" /></div><p className="text-sm text-slate-600">Tap a bay with a <span className="font-semibold text-emerald-700">green light</span> on the map to hold it for you.</p></div>
           ) : (
             <>
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Slot</p>
-                  <p className="text-xl font-semibold">{TYPE_ICON[selected.type]} {selected.code}</p>
+                  <p className="eyebrow text-slate-500">Bay</p>
+                  <p className="font-display text-3xl font-extrabold">{TYPE_ICON[selected.type]} {selected.code}</p>
                   <p className="text-sm capitalize text-slate-600">{selected.type} · {rs(selected.pricePerHour)}/hour</p>
                 </div>
-                <span className={cx("rounded-md border-2 px-2 py-0.5 text-xs font-medium", STATE_STYLE[selected.state ?? "free"].cls)}>{STATE_STYLE[selected.state ?? "free"].label}</span>
+                <span className={cx("rounded-full border px-2.5 py-0.5 text-[11px] font-semibold", STATE_STYLE[selected.state ?? "free"].cls)}>{STATE_STYLE[selected.state ?? "free"].label}</span>
               </div>
 
               <DayTimeline busy={timeline} date={date} openMin={openMin} closeMin={closeMin} selStart={startIso} selEnd={endIso} />
@@ -250,12 +263,17 @@ export function LotBooking({ lot, vehicles, user, rules }: { lot: Lot; vehicles:
               {selected.state !== "free" && selected.state !== "mine" && <Alert kind="info">This slot isn&apos;t free for your chosen time. Pick a green slot or change the time.</Alert>}
 
               {selected.state === "free" && typeOk && canBook && vehicle && (
-                <div className="space-y-3 border-t border-slate-100 pt-3 text-sm">
+                <div className="space-y-3 border-t-2 border-dashed border-slate-200 pt-4 text-sm">
                   <Row k="When" v={`${minToHhmm(start)} – ${minToHhmm((start + dur) % 1440)}, ${date}`} />
-                  <Row k="Vehicle" v={vehicle.plateNumber} />
-                  <Row k="Price" v={hold ? <b className="text-base">{rs(hold.price)}</b> : "…"} />
-                  {hold && <p className="text-xs text-violet-700">Held for you for {Math.floor(holdLeft / 60)}:{String(holdLeft % 60).padStart(2, "0")}</p>}
-                  <Button className="w-full" onClick={confirm} disabled={submitting || !hold}>{submitting ? "Booking…" : "Confirm booking"}</Button>
+                  <Row k="Vehicle" v={<span className="plate text-xs">{vehicle.plateNumber}</span>} />
+                  <Row k="Price" v={hold ? <b className="font-display text-2xl">{rs(hold.price)}</b> : "…"} />
+                  {hold && (
+                    <div className="flex items-center gap-2 rounded-xl bg-violet-50 px-3 py-2 text-xs text-violet-800">
+                      <span className="font-mono text-base font-bold">{Math.floor(holdLeft / 60)}:{String(holdLeft % 60).padStart(2, "0")}</span> this bay is held just for you
+                      <span className="ml-auto h-1.5 w-16 overflow-hidden rounded-full bg-violet-200"><span className="block h-full bg-violet-500 transition-all" style={{ width: `${(holdLeft / (rules.HOLD_MIN * 60)) * 100}%` }} /></span>
+                    </div>
+                  )}
+                  <Button variant="signal" size="lg" className="w-full" onClick={confirm} disabled={submitting || !hold}>{submitting ? "Booking…" : "Confirm booking →"}</Button>
                 </div>
               )}
             </>
@@ -267,6 +285,7 @@ export function LotBooking({ lot, vehicles, user, rules }: { lot: Lot; vehicles:
               <button onClick={takeSuggestion} className="font-medium underline">Select it</button>
             </Alert>
           )}
+          </div>
         </Card>
       </div>
     </div>
@@ -291,12 +310,12 @@ function DayTimeline({ busy, date, openMin, closeMin, selStart, selEnd }: { busy
   for (let m = Math.ceil(openMin / 180) * 180; m <= closeMin; m += 180) ticks.push(m);
   return (
     <div>
-      <p className="mb-1 text-xs text-slate-500">This slot on {date}</p>
-      <div className="relative h-6 rounded bg-emerald-100">
+      <p className="eyebrow mb-1.5 text-slate-500">This bay on {date}</p>
+      <div className="relative h-7 overflow-hidden rounded-lg bg-emerald-100 ring-1 ring-emerald-200">
         {busy.map((b, i) => (
-          <div key={i} className={cx("absolute top-0 h-full", b.kind === "maintenance" ? "bg-zinc-600" : "bg-rose-400")} style={{ left: `${pos(b.start)}%`, width: `${pos(b.end) - pos(b.start)}%` }} />
+          <div key={i} className={cx("absolute top-0 h-full", b.kind === "maintenance" ? "hazard" : "bg-rose-400")} style={{ left: `${pos(b.start)}%`, width: `${pos(b.end) - pos(b.start)}%` }} />
         ))}
-        <div className="absolute top-[-3px] h-[30px] rounded border-2 border-yellow-500" style={{ left: `${pos(selStart)}%`, width: `${pos(selEnd) - pos(selStart)}%` }} />
+        <div className="absolute inset-y-0 rounded-md border-[3px] border-signal-500 bg-signal-400/25" style={{ left: `${pos(selStart)}%`, width: `${pos(selEnd) - pos(selStart)}%` }} />
       </div>
       <div className="relative mt-1 h-3 text-[10px] text-slate-400">
         {ticks.map((m) => (

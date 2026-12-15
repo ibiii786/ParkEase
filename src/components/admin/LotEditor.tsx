@@ -80,8 +80,8 @@ export function LotEditor({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/lots" className="text-sm text-emerald-700 hover:underline">← All lots</Link>
-      <PageTitle title={lot.name} sub={`${lot.address}, ${lot.city}`} right={<Link href={`/lots/${lot._id}`} className="text-sm text-emerald-700 underline">View as driver</Link>} />
+      <Link href="/admin/lots" className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm text-slate-600 ring-1 ring-slate-200 hover:bg-white">← All lots</Link>
+      <PageTitle eyebrow="Admin" title={lot.name} sub={`${lot.address}, ${lot.city}`} right={<Link href={`/lots/${lot._id}`} className="rounded-full bg-ink-900 px-4 py-2 text-sm font-semibold text-white hover:bg-ink-700">View as driver →</Link>} />
       {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
